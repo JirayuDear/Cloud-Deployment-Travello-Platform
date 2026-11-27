@@ -1,0 +1,36 @@
+name: CloudDeployTravello
+services:
+  web:
+    build:
+      context: .
+      dockerfile: travello/Dockerfile
+    depends_on:
+      - db
+    image: travello-web
+    container_name: travello-app
+    ports:
+      - "8080:8080"
+    environment:
+      - MONGODB_CONNECTION_STRING=mongodb://travello-mongo:27017
+      - MONGODB_DATABASE_NAME=Travello
+    networks:
+      - app-net
+  db:
+    container_name: travello-mongo
+    image: mongo:latest
+    # ports:
+    #   - "27017:27018"
+    volumes:
+      - mongo-data:/data/db
+      - mongo-configdb:/data/configdb
+    networks:
+      - app-net
+
+volumes:
+  mongo-data:
+  mongo-configdb:
+
+networks:
+  app-net:
+    driver: bridge
+

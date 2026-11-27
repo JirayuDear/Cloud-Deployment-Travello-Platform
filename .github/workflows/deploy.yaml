@@ -1,0 +1,41 @@
+name: Build and Deploy Travello
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3 #เรียก action สำหรับล็อกอิน Docker registry
+        with: #ส่งพารามิเตอร์
+          registry: ghcr.io #GitHub Container Registry
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/travello-web:latest
+            ghcr.io/${{ github.repository_owner }}/travello-web:${{ github.sha }}
+
+  # เปิดใช้งานขั้นตอนนี้เมื่อพร้อมเชื่อมต่อคลัสเตอร์บน Cloud (เช่น GKE)
+  # deploy:
+  #   needs: build-and-push
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Checkout manifests
+  #       uses: actions/checkout@v4
+  #     - name: Deploy to cluster
+  #       run: echo "Configure kubeconfig / cloud auth and kubectl apply here"
