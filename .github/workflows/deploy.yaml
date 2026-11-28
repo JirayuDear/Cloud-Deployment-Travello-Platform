@@ -11,6 +11,13 @@ jobs:
       contents: read
       packages: write
     steps:
+      - id: my_lower
+        uses: ./.github/actions/to-lower
+        with:
+          text: ${{ github.repository_owner }}
+
+      - run: echo "LOWER_OWNER=${{ steps.my_lower.outputs.result }}" >> "$GITHUB_ENV"
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -27,8 +34,8 @@ jobs:
           context: .
           push: true
           tags: |
-            ghcr.io/${{ github.repository_owner }}/travello-web:latest
-            ghcr.io/${{ github.repository_owner }}/travello-web:${{ github.sha }}
+            ghcr.io/${{ env.LOWER_OWNER }}/travello-web:latest
+            ghcr.io/${{ env.LOWER_OWNER }}/travello-web:${{ github.sha }}
 
   # เปิดใช้งานขั้นตอนนี้เมื่อพร้อมเชื่อมต่อคลัสเตอร์บน Cloud (เช่น GKE)
   # deploy:
