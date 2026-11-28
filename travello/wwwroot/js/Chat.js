@@ -351,8 +351,9 @@ async function openChatRoom(event_id, chat_name, chat_room_id, chat_room_locatio
     if (chat_socket) {
         chat_socket.close();
     }
-
-    chat_socket = new WebSocket(`ws://localhost:5123/ws?chat_room_id=${current_chat_room_id}`);
+    
+    const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    chat_socket = new WebSocket(`${wsProtocol}//${window.location.host}/ws?chat_room_id=${current_chat_room_id}`);
 
     chat_socket.onmessage = function (event) {
         if (event.data === "NEW_MSG") {

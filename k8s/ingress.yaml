@@ -13,10 +13,10 @@ metadata:
 
 spec:
   ingressClassName: nginx
-  # tls:
-  #   - hosts:
-  #     - travellodear.com
-  #     secretName: travello-tls-secret
+  tls:
+    - hosts:
+      - travellodear.com
+      secretName: travello-tls-secret
   rules:
   - host: travellodear.com
     http:

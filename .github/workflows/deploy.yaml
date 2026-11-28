@@ -3,6 +3,12 @@ name: Build and Deploy Travello
 on:
   push:
     branches: [ "main" ]
+    paths:
+      - "travello/**"
+      - "Dockerfile"
+      - ".dockerignore"
+      - ".github/workflows/deploy.yaml"
+      - "k8s/**"
 
 jobs:
   build-and-push:
@@ -13,7 +19,7 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        
+
       - id: my_lower
         uses: ./.github/actions/to-lower
         with:
@@ -36,13 +42,41 @@ jobs:
           tags: |
             ghcr.io/${{ env.LOWER_OWNER }}/travello-web:latest
             ghcr.io/${{ env.LOWER_OWNER }}/travello-web:${{ github.sha }}
+          cache-from: type=registry,ref=ghcr.io/${{ env.LOWER_OWNER }}/travello-web:buildcache
+          cache-to: type=registry,ref=ghcr.io/${{ env.LOWER_OWNER }}/travello-web:buildcache,mode=max
 
-  # เปิดใช้งานขั้นตอนนี้เมื่อพร้อมเชื่อมต่อคลัสเตอร์บน Cloud (เช่น GKE)
-  # deploy:
-  #   needs: build-and-push
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - name: Checkout manifests
-  #       uses: actions/checkout@v4
-  #     - name: Deploy to cluster
-  #       run: echo "Configure kubeconfig / cloud auth and kubectl apply here"
+# เปิดใช้งานขั้นตอนนี้เมื่อพร้อมเชื่อมต่อคลัสเตอร์บน Cloud (เช่น GKE)
+deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - id: my_lower
+        uses: ./.github/actions/to-lower
+        with:
+          text: ${{ github.repository_owner }}
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Get GKE credentials
+        run: |
+          gcloud container clusters get-credentials travello-cluster \
+            --zone asia-southeast1-a \
+            --project ${{ secrets.GCP_PROJECT_ID }}
+
+      - name: Deploy Travello to GKE
+        run: |
+          IMAGE_NAME="ghcr.io/${{ env.LOWER_OWNER }}/travello-web"
+          kubectl apply -f k8s/
+          kubectl set image deployment/travello-app \
+            travello-app=${{ env.IMAGE_NAME }}:${{ github.sha }}
+          kubectl rollout status deployment/travello-app --timeout=180s
