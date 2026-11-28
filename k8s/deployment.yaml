@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: travello-app-deployment
+  labels:
+    app: travello-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: travello-app
+  template:
+    metadata:
+      labels:
+        app: travello-app
+    spec:
+      containers:
+        - name: travello-app
+          image: travello-web:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: travello-secret
+
+# apiVersion: v1
+# kind: Service
+# metadata:
+#   name: server-Service
+# spec:
+#   type: ClusterIP
