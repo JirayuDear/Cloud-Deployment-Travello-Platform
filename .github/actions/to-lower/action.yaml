@@ -1,0 +1,17 @@
+name: "To Lowercase"
+inputs:
+  text:
+    required: true
+outputs:
+  result:
+    value: ${{ steps.convert.outputs.lower }}
+runs:
+  using: "composite"
+  steps:
+    - id: convert
+      shell: bash
+      run: |
+        VAL="${INPUT_TEXT,,}"
+        echo "lower=$VAL" >> "$GITHUB_OUTPUT"
+      env:
+        INPUT_TEXT: ${{ inputs.text }}
