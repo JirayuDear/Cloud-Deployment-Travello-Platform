@@ -766,7 +766,7 @@ async function sendMessage() {
     if (fileNameDisplay) fileNameDisplay.innerText = "";
 
     try {
-        const response = await fetch('http://localhost:5123/ChatMessage/SendMessage', {
+        const response = await fetch('/ChatMessage/SendMessage', {
             method: 'POST',
             body: formData
         });
@@ -797,7 +797,7 @@ async function loadChatMessages() {
     if (current_chat_room_id == null) return;
 
     try {
-        const response = await fetch(`http://localhost:5123/ChatMessage/GetMessages?chat_room_id=${current_chat_room_id}`);
+        const response = await fetch(`/ChatMessage/GetMessages?chat_room_id=${current_chat_room_id}`);
         const result = await response.json();
 
         if (result.success) {
@@ -1182,7 +1182,7 @@ async function loadSettingImages() {
     if (current_chat_room_id == null) return;
 
     try {
-        const response = await fetch(`http://localhost:5123/ChatMessage/GetMessages?chat_room_id=${current_chat_room_id}`);
+        const response = await fetch(`/ChatMessage/GetMessages?chat_room_id=${current_chat_room_id}`);
         const result = await response.json();
 
         if (result.success) {
@@ -1212,7 +1212,7 @@ async function loadSettingImages() {
 }
 async function loadChatRooms(searchQuery = "") {
     try {
-        const url = `http://localhost:5123/Chat/GetMyChatRooms?search=${encodeURIComponent(searchQuery)}`;
+        const url = `/Chat/GetMyChatRooms?search=${encodeURIComponent(searchQuery)}`;
         // const response = await fetch('http://localhost:5123/Chat/GetMyChatRooms');
         const response = await fetch(url);
         const result = await response.json();

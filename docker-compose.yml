@@ -3,7 +3,7 @@ services:
   web:
     build:
       context: .
-      dockerfile: travello/Dockerfile
+      dockerfile: Dockerfile
     depends_on:
       - db
     image: travello-web
@@ -11,8 +11,8 @@ services:
     ports:
       - "8080:8080"
     environment:
-      - MONGODB_CONNECTION_STRING=mongodb://travello-mongo:27017
-      - MONGODB_DATABASE_NAME=Travello
+      - MONGODB_CONNECTION_STRING=${MONGODB_CONNECTION_STRING}
+      - MONGODB_DATABASE_NAME=${MONGODB_DATABASE_NAME}
     networks:
       - app-net
   db:
