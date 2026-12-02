@@ -10,7 +10,7 @@ on:
       - ".dockerignore"
       - ".github/workflows/deploy.yaml"
       - "k8s/**"
-    workflow_dispatch:
+  workflow_dispatch:
 
 jobs:
   build-and-push:
