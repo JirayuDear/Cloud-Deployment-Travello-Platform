@@ -64,11 +64,6 @@ jobs:
 
         - run: echo "LOWER_OWNER=${{ steps.my_lower.outputs.result }}" >> "$GITHUB_ENV"
 
-        - id: my_lower
-          uses: ./.github/actions/to-lower
-          with:
-            text: ${{ github.repository_owner }}
-
         - name: Authenticate to Google Cloud
           uses: google-github-actions/auth@v2
           with:
