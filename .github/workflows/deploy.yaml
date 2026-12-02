@@ -3,11 +3,12 @@ name: Build and Deploy Travello
 on:
   push:
     branches: [ "main" ]
+    workflow_dispatch:
     paths:
       - "travello/**"
       - "Dockerfile"
       - ".dockerignore"
-      - ".github/workflows/deploy.yaml"
+      # - ".github/workflows/deploy.yaml"
       - "k8s/**"
 
 jobs:
