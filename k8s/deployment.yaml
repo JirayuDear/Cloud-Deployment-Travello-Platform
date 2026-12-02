@@ -21,7 +21,7 @@ spec:
     spec:
       containers:
         - name: travello-app
-          image: travello-web:latest
+          image: ghcr.io/jirayudear/travello-web:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
