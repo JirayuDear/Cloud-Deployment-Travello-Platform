@@ -88,4 +88,4 @@ jobs:
             kubectl apply -f k8s/
             kubectl set image deployment/travello-app-deployment \
               travello-app=${IMAGE_NAME}:${{ github.sha }}
-            kubectl rollout status deployment/travello-app-deployment --timeout=180s
+            kubectl rollout status deployment/travello-app-deployment --timeout=300s
