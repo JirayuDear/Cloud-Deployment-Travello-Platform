@@ -88,6 +88,6 @@ jobs:
           run: |
             IMAGE_NAME="ghcr.io/${{ env.LOWER_OWNER }}/travello-web"
             kubectl apply -f k8s/
-            kubectl set image deployment/travello-app-deployment \
+            kubectl set image deployment/travello-app-stable \
               travello-app=${IMAGE_NAME}:${{ github.sha }}
-            kubectl rollout status deployment/travello-app-deployment --timeout=300s
+            kubectl rollout status deployment/travello-app-stable --timeout=300s
