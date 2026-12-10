@@ -84,10 +84,22 @@ jobs:
               --zone asia-southeast1-a \
               --project ${{ secrets.GCP_PROJECT_ID }}
 
-        - name: Deploy Travello to GKE
+        - name: Deploy Travello Stable to GKE
           run: |
-            IMAGE_NAME="ghcr.io/${{ env.LOWER_OWNER }}/travello-web"
+            set -e
+            IMAGE_NAME="ghcr.io/${{ env.LOWER_OWNER }}/travello-web:${{ github.sha }}"
+
             kubectl apply -f k8s/
             kubectl set image deployment/travello-app-stable \
-              travello-app=${IMAGE_NAME}:${{ github.sha }}
+              travello-app="${IMAGE_NAME}"
             kubectl rollout status deployment/travello-app-stable --timeout=300s
+
+        - name: Deploy Travello Canary to GKE (Optional / On Demand)
+          if: github.event_name == 'workflow_dispatch'
+          run: |
+            set -e
+            IMAGE_NAME="ghcr.io/${{ env.LOWER_OWNER }}/travello-web:${{ github.sha }}"
+
+            kubectl set image deployment/travello-app-canary \
+              travello-app="${IMAGE_NAME}"
+            kubectl rollout status deployment/travello-app-canary --timeout=300s
