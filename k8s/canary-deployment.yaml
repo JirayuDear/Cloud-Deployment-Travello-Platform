@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: travello-app-canary
+spec:
+  replicas: 1
+  selector:
+    matchLabels: 
+      app: travello-app
+      track: canary
+  template:
+    metadata:
+      labels:
+        app: travello-app
+        track: canary
+    spec:
+      containers:
+        - name: travello-app
+          image: ghcr.io/jirayudear/travello-web:latest
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: travello-secret
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: canary-service
+spec:
+  type: ClusterIP
+  selector:
+    app: travello-app
+    track: canary
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080

@@ -18,13 +18,13 @@ spec:
   #     - travellodear.com
   #     secretName: travello-tls-secret
   rules:
-  # - host: travellodear.com
-    - http:
-        paths:
-        - path: /
-          pathType: Prefix
-          backend:
-            service:
-              name: travello-service
-              port:
-                number: 80
+  - host: travello.34.142.197.189.nip.io
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: stable-service
+            port:
+              number: 80
