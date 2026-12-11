@@ -8,7 +8,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-    - host: travello.34.142.197.189.nip.io
+    - host: travello.jirayudear.me
       http:
         paths:
           - path: /
