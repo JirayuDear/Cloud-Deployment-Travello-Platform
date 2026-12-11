@@ -8,61 +8,67 @@ The system connects event organizers with participants, offering features such a
 
 ## Tech Stack
 
-### Backend
-* **Framework:** ASP.NET Core 10.0 MVC
-* **Language:** C#
-* **Database:** MongoDB (via official `MongoDB.Driver`)
-* **Real-time Communication:** Native WebSockets & ASP.NET Core SignalR infrastructure
-* **Authentication & Session:** ASP.NET Core Distributed Memory Session with SHA256 Password Security
-* **Cloud Storage:** Cloudinary API (via `CloudinaryDotNet`) for dynamic image hosting
+### Backend & Database
+- **Framework:** ASP.NET Core 10.0 MVC
+- **Language:** C#
+- **Database:** MongoDB Atlas (via official `MongoDB.Driver`)
+- **Real-time Communication:** Native WebSockets & ASP.NET Core SignalR infrastructure
+- **Authentication & Session:** ASP.NET Core Distributed Memory Session with SHA256 Password Security
+- **Cloud Storage:** Cloudinary API (via `CloudinaryDotNet`) for dynamic image hosting
 
 ### Frontend
-* **Templating Engine:** Razor Views (CSHTML)
-* **Client-Side Technologies:** HTML5, CSS3, JavaScript (ES6+), WebSocket API
-* **Styling & Assets:** Custom CSS with responsive layouts and scoping
+- **Templating Engine:** Razor Views (CSHTML)
+- **Client-Side Technologies:** HTML5, CSS3, JavaScript (ES6+), WebSocket API
+- **Styling & Assets:** Custom CSS with responsive layouts and scoping
+
+### Cloud & DevOps
+- **Containerization:** Docker & Docker Compose
+- **Container Orchestration:** Google Kubernetes Engine (`travello-cluster` in `asia-southeast1-a` on `e2-medium` nodes)
+- **Ingress & Traffic Management:** NGINX Ingress Controller with canary traffic splitting (`canary-weight`) and isolated `stable-service` / `canary-service` endpoints
+- **CI/CD Automation:** GitHub Actions with Workload Identity Federation for automated builds, rolling updates (`travello-app-stable`), and manual canary releases (`travello-app-canary`)
+- **DNS & Edge Security:** Cloudflare DNS, proxy routing, and SSL/TLS on `travello.jirayudear.me`
 
 ---
 
 ## Key Features
 
 ### 1. Event & Itinerary Management
-* **Comprehensive Event Creation:** Organizers can define event titles, details, categories, custom tags, attendee limits, trip rules, recruit screening questions, and registration open/closing dates.
-* **Detailed Itinerary & Route Planning:** Add day-by-day itineraries, specific activity locations, direct Google Maps link validation, precise geographic coordinates, and notes.
-* **Expense Breakdown:** Detailed budget tracking with individual place expense lists and aggregate total expense calculations.
-* **Packing List Generator:** Dynamic client-side packing list creation stored centrally in MongoDB documents.
-* **Event Lifecycle Controls:** Automatic or manual registration closure based on capacity limits or expiration dates. Support for owner-driven event cancellation with participant warning alerts.
+- **Comprehensive Event Creation:** Organizers can define event titles, details, categories, custom tags, attendee limits, trip rules, recruit screening questions, and registration open/closing dates.
+- **Detailed Itinerary & Route Planning:** Add day-by-day itineraries, specific activity locations, direct Google Maps link validation, precise geographic coordinates, and notes.
+- **Expense Breakdown:** Detailed budget tracking with individual place expense lists and aggregate total expense calculations.
+- **Packing List Generator:** Dynamic client-side packing list creation stored centrally in MongoDB documents.
+- **Event Lifecycle Controls:** Automatic or manual registration closure based on capacity limits or expiration dates. Support for owner-driven event cancellation with participant warning alerts.
 
 ### 2. Participant Application & Host Approval Workflow
-* **Screening Questions:** Organizers can define mandatory questions for prospective attendees.
-* **Approval Pipeline:** Hosts can view pending requests, inspect user responses, and approve or reject participants.
-* **Roster Control:** Real-time visibility into approved and pending attendees with system-driven threshold notifications when events reach half or full capacity.
+- **Screening Questions:** Organizers can define mandatory questions for prospective attendees.
+- **Approval Pipeline:** Hosts can view pending requests, inspect user responses, and approve or reject participants.
+- **Roster Control:** Real-time visibility into approved and pending attendees with system-driven threshold notifications when events reach half or full capacity.
 
 ### 3. Real-Time Chat & Communications
-* **Dedicated Event Chat Rooms:** Automatically provisions a dedicated chat channel upon event creation.
-* **Real-Time Delivery:** Low-latency message broadcasting powered by WebSockets.
-* **Media & File Attachments:** Share photos and documents directly within the chat interface.
-* **Interactive Media Feed:** Side-panel view of shared event assets and historical messages.
+- **Dedicated Event Chat Rooms:** Automatically provisions a dedicated chat channel upon event creation.
+- **Real-Time Delivery:** Low-latency message broadcasting powered by WebSockets.
+- **Media & File Attachments:** Share photos and documents directly within the chat interface.
+- **Interactive Media Feed:** Side-panel view of shared event assets and historical messages.
 
 ### 4. Interactive In-Chat Polling System
-* **Custom Poll Creation:** Single-choice or multiple-choice polls with optional anonymity and configurable deadlines.
-* **Live Voting Updates:** Immediate UI synchronization upon vote submission.
-* **Event Data Integration:** Poll outcomes can be permanently finalized and stored directly into the official event document as confirmed decision results.
+- **Custom Poll Creation:** Single-choice or multiple-choice polls with optional anonymity and configurable deadlines.
+- **Live Voting Updates:** Immediate UI synchronization upon vote submission.
+- **Event Data Integration:** Poll outcomes can be permanently finalized and stored directly into the official event document as confirmed decision results.
 
 ### 5. Notification System
-* **Event Alerts:** Automated real-time alerts for host request reviews, participant approval/rejection updates, and event cancellations.
-* **Notification Feed:** In-app dropdown with unread status flags, formatted relative timestamps, and direct navigation links.
+- **Event Alerts:** Automated real-time alerts for host request reviews, participant approval/rejection updates, and event cancellations.
+- **Notification Feed:** In-app dropdown with unread status flags, formatted relative timestamps, and direct navigation links.
 
 ### 6. User Management & Public Profiles
-* **Secure Registration & Login:** Password hashing using SHA256, custom username availability checks, and profile image uploads to Cloudinary.
-* **Personal & Public Profiles:** Profile editing with custom user tags, bio, gender, and birth date. Profile views showcase hosted and joined events.
+- **Secure Registration & Login:** Password hashing using SHA256, custom username availability checks, and profile image uploads to Cloudinary.
+- **Personal & Public Profiles:** Profile editing with custom user tags, bio, gender, and birth date. Profile views showcase hosted and joined events.
 
 ### 7. Search & Discovery
-* **Multi-Criteria Filtering:** Search events by location regex, target dates, or category tags.
-* **Popular Tags Analytics:** Aggregation pipeline evaluating active tags across all MongoDB event documents.
-* **Pagination & Partial Views:** Dynamic data loading for improved frontend performance.
+- **Multi-Criteria Filtering:** Search events by location regex, target dates, or category tags.
+- **Popular Tags Analytics:** Aggregation pipeline evaluating active tags across all MongoDB event documents.
+- **Pagination & Partial Views:** Dynamic data loading for improved frontend performance.
 
 ---
-
 ## Project Structure
 
 ```text
@@ -101,8 +107,11 @@ travello/
 │   └── WebSocketManage.cs          # Socket connection registry and broadcasting engine
 ├── Views/                          # Razor View files organized by controller domain
 ├── wwwroot/                        # Static assets (CSS styles, JS scripts, icons, default images)
+├── k8s/                            # Kubernetes Deployments, Services, and NGINX Ingress manifests
+├── .github/workflows/              # GitHub Actions CI/CD pipelines for GKE & canary releases
+├── Dockerfile                      # Multi-stage container build for ASP.NET Core 10.0
 ├── Program.cs                      # Application entry point, DI container configurations, middleware
-└── appsettings.json               # Primary app settings configuration file
+└── appsettings.json                # Primary app settings configuration file
 ```
 
 ---
